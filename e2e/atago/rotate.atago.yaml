@@ -278,3 +278,80 @@ scenarios:
             contains:
               - "--rotate"
               - "Negative turns counter-clockwise"
+
+  - name: rotate, crop, resize and encode in one call measure the crop on the turned image
+    steps:
+      # A 16x8 source turned 90 degrees is 8x16. The crop 0,4,8,12 fits only the turned
+      # image: against the 16x8 source it runs four rows past the bottom edge. One call
+      # that carries every stage must therefore turn first, then cut, then stretch to
+      # 6x9, then encode as WebP at the given quality.
+      - fixture:
+          file: in.png
+          from: testdata/sample.png
+      - run:
+          command: truss convert in.png -o wide.png --crop 0,0,16,8
+      - assert:
+          exit_code: 0
+          image:
+            path: wide.png
+            width: 16
+            height: 8
+      - run:
+          command: truss convert wide.png -o unturned.png --crop 0,4,8,12
+      - assert:
+          exit_code: 1
+          stderr:
+            contains: "exceeds image bounds 16x8"
+      - run:
+          command: truss convert wide.png -o one.webp --rotate 90 --crop 0,4,8,12 --width 6 --height 9 --fit fill --format webp --quality 80
+      - assert:
+          exit_code: 0
+          image:
+            path: one.webp
+            format: webp
+            width: 6
+            height: 9
+      # The same stages run one per call, through lossless PNG, give the same file.
+      - run:
+          command: truss convert wide.png -o turned.png --rotate 90
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert turned.png -o cut.png --crop 0,4,8,12
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert cut.png -o staged.webp --width 6 --height 9 --fit fill --format webp --quality 80
+      - assert:
+          exit_code: 0
+          file:
+            path: one.webp
+            equals_file: staged.webp
+
+  - name: the order the flags are written in does not change the result
+    steps:
+      - fixture:
+          file: in.png
+          from: testdata/sample.png
+      - run:
+          command: truss convert in.png -o wide.png --crop 0,0,16,8
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert wide.png -o forward.webp --rotate 90 --crop 0,4,8,12 --width 6 --height 9 --fit fill --format webp --quality 80
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert wide.png -o reversed.webp --quality 80 --format webp --fit fill --height 9 --width 6 --crop 0,4,8,12 --rotate 90
+      - assert:
+          exit_code: 0
+          file:
+            path: reversed.webp
+            equals_file: forward.webp
+      - run:
+          command: truss convert --crop 0,4,8,12 --format webp -o shuffled.webp --width 6 --rotate 90 --quality 80 --height 9 --fit fill wide.png
+      - assert:
+          exit_code: 0
+          file:
+            path: shuffled.webp
+            equals_file: forward.webp
