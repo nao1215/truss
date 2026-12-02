@@ -74,7 +74,7 @@ jobs:
       - name: Install atago
         uses: nao1215/setup-atago@e573acee4be10bbfc6089f3319cb406918d566fa # v0.1.6
         with:
-          version: v0.26.3
+          version: v0.31.0
           verify-attestation: "true"
 
       - name: Measure unit + integration + atago coverage

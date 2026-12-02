@@ -180,7 +180,7 @@ scenarios:
       # took the separator as its value. The section is checked by running what it prints
       # now, rather than by searching the text for the strings it ought to contain.
       - fixture:
-          file: "-input.png"
+          path: "-input.png"
           from: ${fixtures}/sample.png
       - run:
           command: truss convert -o out.jpg -- -input.png
@@ -202,7 +202,7 @@ scenarios:
       # The negative half. Everything after -- is a positional, so this is a usage error
       # rather than a conversion, and the help must not print it as though it were one.
       - fixture:
-          file: "-input.png"
+          path: "-input.png"
           from: ${fixtures}/sample.png
       - run:
           command: truss convert -- -input.png -o second.jpg
@@ -214,7 +214,7 @@ scenarios:
   - name: inspect takes a dash-named file after the separator
     steps:
       - fixture:
-          file: "-weird-name.png"
+          path: "-weird-name.png"
           from: ${fixtures}/sample.png
       - run:
           command: truss inspect -- -weird-name.png
@@ -241,7 +241,7 @@ scenarios:
             stdout:
               matches: '\Atruss (\S+)\n\z'
       - fixture:
-          file: Cargo.toml
+          path: Cargo.toml
           from: ../../Cargo.toml
       # The leading newline anchors the match to a line that starts with `version`,
       # which in this manifest is only the [package] one: dependency versions sit
