@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v0.28.1
+
 ### Security
 
 - url is raised to 2.5.9, which fixes RUSTSEC-2026-0592: `Url::origin()` called itself once per nested `blob:` URL, so a deep enough nesting overflowed the stack. truss does not call `Url::origin()`, but the release binaries, the container image and the npm packages are built with the fixed version, and people who depend on truss-image as a library pick it up with `cargo update`.
