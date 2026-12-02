@@ -222,3 +222,41 @@ scenarios:
           exit_code: 0
           stdout:
             contains: '"format": "png"'
+
+  - name: the version is one line naming the program and the crate version
+    steps:
+      # A caller that checks which truss it runs reads this line, so its shape is pinned:
+      # the program name, one space, the version from Cargo.toml, and a newline.
+      - run:
+          command: truss --version
+      - assert:
+          exit_code: 0
+          stderr:
+            empty: true
+          stdout:
+            matches: '\Atruss [0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?\n\z'
+      - store:
+          name: version
+          from:
+            stdout:
+              matches: '\Atruss (\S+)\n\z'
+      - fixture:
+          file: Cargo.toml
+          from: ../../Cargo.toml
+      - assert:
+          file:
+            path: Cargo.toml
+            contains: 'version = "${version}"'
+      # -V and the version subcommand print the same line.
+      - run:
+          command: truss -V
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "truss ${version}\n"
+      - run:
+          command: truss version
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "truss ${version}\n"
