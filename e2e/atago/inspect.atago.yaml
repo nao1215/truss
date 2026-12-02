@@ -58,7 +58,7 @@ scenarios:
   - name: reads from stdin when given -
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss inspect -

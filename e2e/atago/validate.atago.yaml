@@ -160,7 +160,7 @@ scenarios:
   - name: refuses a storage root that is not a directory
     steps:
       - fixture:
-          file: root-is-a-file.png
+          path: root-is-a-file.png
           from: testdata/sample.png
       - run:
           command: truss validate

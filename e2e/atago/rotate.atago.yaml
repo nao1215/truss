@@ -21,7 +21,7 @@ scenarios:
   - name: a 45 degree turn grows the canvas to the rotated bounding box
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o tilted.png --rotate 45
@@ -41,7 +41,7 @@ scenarios:
   - name: a negative angle turns counter-clockwise and equals its positive twin
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o minus90.png --rotate -90
@@ -58,7 +58,7 @@ scenarios:
   - name: an angle past a full turn wraps
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o wrapped.png --rotate 370
@@ -75,7 +75,7 @@ scenarios:
   - name: a full turn is the identity
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o full.png --rotate 360
@@ -90,7 +90,7 @@ scenarios:
   - name: quarter turns stay pixel-exact
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # Two 90 degree turns only permute pixels, so they must equal one 180 degree turn
       # exactly. If a quarter turn ever fell through to the resampling path, this drifts.
@@ -113,7 +113,7 @@ scenarios:
   - name: the exposed corners default to transparent for a format with alpha
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o tilted.png --rotate 30
@@ -135,7 +135,7 @@ scenarios:
   - name: the exposed corners default to white for a format without alpha
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # JPEG carries no alpha channel, so a transparent fill would encode as black. The
       # same rule fit=contain padding already uses applies here.
@@ -151,7 +151,7 @@ scenarios:
   - name: an explicit background fills the exposed corners
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o red.png --rotate 30 --background ff0000
@@ -232,7 +232,7 @@ scenarios:
       # returns the rotated bounding box of the box: 100x200 here, and 283x283 at 45
       # degrees. Both codecs are asked the same question from the same 100x100 picture.
       - fixture:
-          file: square.svg
+          path: square.svg
           content: |
             <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#ff0000"/></svg>
       - run:
@@ -286,7 +286,7 @@ scenarios:
       # that carries every stage must therefore turn first, then cut, then stretch to
       # 6x9, then encode as WebP at the given quality.
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o wide.png --crop 0,0,16,8
@@ -331,7 +331,7 @@ scenarios:
   - name: the order the flags are written in does not change the result
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o wide.png --crop 0,0,16,8

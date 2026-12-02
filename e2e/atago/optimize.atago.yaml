@@ -21,7 +21,7 @@ scenarios:
       # paid a generation loss for it. The snapshot pins both files' hashes, and they are
       # the same hash: the output IS the input.
       - fixture:
-          file: in.jpg
+          path: in.jpg
           from: ${fixtures}/flat.jpg
       - run:
           command: truss optimize in.jpg -o out.jpg --mode auto
@@ -43,7 +43,7 @@ scenarios:
       # no encoder for colour type 3 here, so a re-encode comes back as truecolour and 45%
       # larger; handing back the input keeps both the size and the colour model.
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/indexed.png
       - run:
           command: truss optimize in.png -o out.png --mode lossless
@@ -62,7 +62,7 @@ scenarios:
   - name: auto does the same for an indexed PNG
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/indexed.png
       - run:
           command: truss optimize in.png -o out.png --mode auto
@@ -78,7 +78,7 @@ scenarios:
       # PNG encoder compresses it better than the fixture was written, so the output is
       # smaller and therefore not the input.
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss optimize in.png -o out.png --mode lossless
@@ -95,7 +95,7 @@ scenarios:
   - name: a request that transforms is not eligible for the passthrough
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/indexed.png
       - run:
           command: truss optimize in.png -o out.png --mode auto --format webp
@@ -176,7 +176,7 @@ scenarios:
       # passed through. A re-encode here would be a silent quality loss under a flag
       # whose name promises there is none.
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o big.png --width 64 --height 64 --fit fill
@@ -197,7 +197,7 @@ scenarios:
   - name: lossy optimization keeps the dimensions and the format
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o big.png --width 64 --height 64 --fit fill
@@ -220,7 +220,7 @@ scenarios:
   - name: the output format still comes from the extension
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o out.webp
@@ -244,7 +244,7 @@ scenarios:
   - name: an explicit --format wins over the extension
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o out.bin --format png
@@ -260,7 +260,7 @@ scenarios:
       # that promises the opposite, and it was the only mode that reached an output format
       # the others refuse. The refusal names the command that does a plain re-encode.
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o none.webp --mode none
@@ -272,7 +272,7 @@ scenarios:
   - name: convert is where a plain re-encode lives
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o none.webp --optimize none
@@ -289,7 +289,7 @@ scenarios:
       # PNG is lossless by construction, so whatever the optimizer does to the container
       # the image that comes back out has to be the one that went in.
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o out.png --mode lossless
@@ -303,7 +303,7 @@ scenarios:
   - name: an unknown optimize mode lists nothing it cannot do
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o out.png --mode bogus
@@ -315,7 +315,7 @@ scenarios:
   - name: lossy optimization names the formats that can carry it
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o out.png --mode lossy
@@ -329,7 +329,7 @@ scenarios:
   - name: a perceptual target is accepted in both documented spellings
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o photo.jpg --quality 95
@@ -353,7 +353,7 @@ scenarios:
   - name: a malformed perceptual target shows the shape it wanted
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o out.jpg --target-quality bogus
@@ -366,7 +366,7 @@ scenarios:
   - name: a metric in the wrong case is refused like any other unknown name
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png -o out.jpg --target-quality SSIM:0.98
@@ -382,7 +382,7 @@ scenarios:
   - name: optimizing an SVG into an SVG has nothing to optimize and says so
     steps:
       - fixture:
-          file: in.svg
+          path: in.svg
           from: ${fixtures}/svg-minimal.svg
       - run:
           command: truss optimize in.svg -o out.svg
@@ -394,7 +394,7 @@ scenarios:
   - name: optimize reads stdin and writes stdout
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize - -o - --format webp
@@ -478,7 +478,7 @@ scenarios:
   - name: optimize without an output says which flag is missing
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss optimize in.png

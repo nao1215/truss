@@ -17,7 +17,7 @@ scenarios:
   - name: rejects a width-only resize whose aspect-scaled output exceeds the limit
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o big.png --width 10000
@@ -40,7 +40,7 @@ scenarios:
   - name: rejects a height-only resize whose aspect-scaled output exceeds the limit
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o tall.png --height 10000
@@ -56,7 +56,7 @@ scenarios:
   - name: rejects a gigapixel width-only resize quickly instead of hanging
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # 65536x65536 is ~4.3 gigapixels. Before the fix this got past the check
       # and stalled trying to allocate the resize buffer.
@@ -76,7 +76,7 @@ scenarios:
   - name: rejects a resize when both dimensions exceed the limit together
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # 8193 * 8192 = 67_116_032, just over MAX_OUTPUT_PIXELS.
       - run:
@@ -131,7 +131,7 @@ scenarios:
   - name: allows fit=cover when the pre-crop buffer stays inside the limit
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o ok-cover.png --width 8 --height 32 --fit cover
@@ -146,7 +146,7 @@ scenarios:
   - name: allows a width-only resize that stays inside the limit
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o ok.png --width 512
@@ -161,7 +161,7 @@ scenarios:
   - name: allows a height-only resize that stays inside the limit
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o ok-h.png --height 512
@@ -178,7 +178,7 @@ scenarios:
   - name: rejects a webp output longer on an axis than the format holds
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o wide.webp --format webp --width 20000 --height 3000 --fit fill
@@ -204,7 +204,7 @@ scenarios:
   - name: rejects a lossy webp past the ceiling instead of panicking
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o wide.webp --format webp --quality 50 --width 16384 --height 1 --fit fill
@@ -221,7 +221,7 @@ scenarios:
   - name: rejects a jpeg output longer on an axis than the format holds
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o wide.jpg --format jpeg --width 65536 --height 1 --fit fill
@@ -233,7 +233,7 @@ scenarios:
   - name: allows a webp output at the last size the format holds
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o edge.webp --format webp --quality 50 --width 16383 --height 1 --fit fill

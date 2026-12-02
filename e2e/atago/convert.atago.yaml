@@ -60,7 +60,7 @@ scenarios:
   - name: reads from stdin (-) and writes to a file
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       # `stdin.file` feeds the bytes without a shell, so the pipe is the same on
       # Linux, macOS, and Windows rather than a `cat` that only two of them have.
@@ -77,7 +77,7 @@ scenarios:
   - name: reads from stdin and writes to stdout
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert - -o - --format png
@@ -176,10 +176,10 @@ scenarios:
   - name: replacing an existing output leaves nothing beside it
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - fixture:
-          file: out.png
+          path: out.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --width 2
