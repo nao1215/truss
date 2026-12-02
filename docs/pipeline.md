@@ -44,6 +44,16 @@ A chain that already follows this order needs one invocation, whatever order it 
 in. There is no option to change the order; see
 [issue #328](https://github.com/nao1215/truss/issues/328) for the discussion of one.
 
+"Resize, then crop" is one invocation when the resize is to the size `cover` would pick,
+the smallest size at which the image covers the box, and the crop is anchored:
+`--fit cover --position` keeps the window at that anchor and gives the same pixels as that
+resize followed by a crop at the left, center or right (top, center or bottom) offset. A
+`--background` with any opacity breaks the equivalence for a source with transparency,
+because `cover` composites over it and a plain crop does not. A resize to any other size,
+or a crop at any other offset, is two passes, or one pass with the rectangle converted to
+source coordinates and `--crop` before the resize, which samples the same region but rounds
+its edges to whole source pixels.
+
 ## Deadline checkpoints
 
 The server adapter injects a 30-second deadline. The pipeline checks elapsed time after decode, rotate, crop, resize, blur, sharpen, grayscale, watermark, and encode. The CLI does not set a deadline.

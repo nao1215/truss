@@ -127,3 +127,203 @@ scenarios:
             json:
               path: $.height
               equals: 100
+
+  - name: inspect answers every key with its type for a PNG
+    steps:
+      # Each input format gets the same six keys. `equals` compares by JSON type, so a width
+      # printed as a string or a flag printed as "false" fails here as well as a wrong value.
+      - run:
+          command: truss inspect "${fixtures}/sample.png"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: png
+              - path: $.mime
+                equals: image/png
+              - path: $.width
+                equals: 4
+              - path: $.height
+                equals: 3
+              - path: $.hasAlpha
+                equals: false
+              - path: $.isAnimated
+                equals: false
+
+  - name: inspect answers every key with its type for a PNG with alpha
+    steps:
+      - run:
+          command: truss inspect "${fixtures}/transparent.png"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: png
+              - path: $.mime
+                equals: image/png
+              - path: $.width
+                equals: 4
+              - path: $.height
+                equals: 4
+              - path: $.hasAlpha
+                equals: true
+              - path: $.isAnimated
+                equals: false
+
+  - name: inspect answers every key with its type for a JPEG
+    steps:
+      - run:
+          command: truss inspect "${fixtures}/sample.jpg"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: jpeg
+              - path: $.mime
+                equals: image/jpeg
+              - path: $.width
+                equals: 4
+              - path: $.height
+                equals: 3
+              - path: $.hasAlpha
+                equals: false
+              - path: $.isAnimated
+                equals: false
+
+  - name: inspect answers every key with its type for a WebP
+    steps:
+      - run:
+          command: truss inspect "${fixtures}/libwebp-lossless.webp"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: webp
+              - path: $.mime
+                equals: image/webp
+              - path: $.width
+                equals: 32
+              - path: $.height
+                equals: 24
+              - path: $.hasAlpha
+                equals: false
+              - path: $.isAnimated
+                equals: false
+
+  - name: inspect answers every key with its type for a BMP
+    steps:
+      - run:
+          command: truss inspect "${fixtures}/transparent.bmp"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: bmp
+              - path: $.mime
+                equals: image/bmp
+              - path: $.width
+                equals: 4
+              - path: $.height
+                equals: 4
+              - path: $.hasAlpha
+                equals: true
+              - path: $.isAnimated
+                equals: false
+
+  - name: inspect answers every key with its type for a static and an animated GIF
+    steps:
+      - run:
+          command: truss inspect "${fixtures}/sample.gif"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: gif
+              - path: $.mime
+                equals: image/gif
+              - path: $.width
+                equals: 4
+              - path: $.height
+                equals: 3
+              - path: $.hasAlpha
+                equals: false
+              - path: $.isAnimated
+                equals: false
+      - run:
+          command: truss inspect "${fixtures}/animated.gif"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: gif
+              - path: $.isAnimated
+                equals: true
+
+  - name: inspect answers every key with its type for a TIFF
+    steps:
+      # There is no committed TIFF fixture, so truss writes one. The opaque and the
+      # transparent source must keep their alpha answer through the TIFF encoder.
+      - run:
+          command: truss convert "${fixtures}/sample.png" -o opaque.tiff
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss inspect opaque.tiff
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: tiff
+              - path: $.mime
+                equals: image/tiff
+              - path: $.width
+                equals: 4
+              - path: $.height
+                equals: 3
+              - path: $.hasAlpha
+                equals: false
+              - path: $.isAnimated
+                equals: false
+      - run:
+          command: truss convert "${fixtures}/transparent.png" -o alpha.tiff
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss inspect alpha.tiff
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: tiff
+              - path: $.hasAlpha
+                equals: true
+
+  - name: inspect answers every key with its type for an SVG
+    steps:
+      - run:
+          command: truss inspect "${fixtures}/svg-minimal.svg"
+      - assert:
+          exit_code: 0
+          stdout:
+            json:
+              - path: $.format
+                equals: svg
+              - path: $.mime
+                equals: image/svg+xml
+              - path: $.width
+                equals: 1
+              - path: $.height
+                equals: 1
+              - path: $.hasAlpha
+                equals: true
+              - path: $.isAnimated
+                equals: false
