@@ -41,7 +41,14 @@ truss convert pass1.png -o out.jpg --rotate 90
 ```
 
 A chain that already follows this order needs one invocation, whatever order it is written
-in. There is no option to change the order; see
+in.
+
+"Resize, then crop" is one invocation when the crop is anchored: `--fit cover --position`
+scales the image to cover the box and keeps the window at that anchor, which gives the same
+pixels as a resize followed by a crop at the left, center or right (top, center or bottom)
+offset. A crop at any other offset after a resize is two passes, or one pass with the
+rectangle converted to source coordinates and `--crop` before `--fit fill`, which samples the
+same region but rounds its edges to whole source pixels. There is no option to change the order; see
 [issue #328](https://github.com/nao1215/truss/issues/328) for the discussion of one.
 
 ## Deadline checkpoints

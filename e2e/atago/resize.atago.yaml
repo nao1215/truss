@@ -116,6 +116,56 @@ scenarios:
             width: 16
             height: 16
 
+  - name: cover with a position is a resize followed by a crop at that anchor
+    steps:
+      # A 16x8 source covering a 6x6 box scales to 12x6 and keeps a 6x6 window of it. The
+      # window starts at x=0, 3 or 6 for left, center and right, so each anchor must give
+      # the same file as resizing to 12x6 and then cropping there.
+      - fixture:
+          file: in.png
+          from: testdata/sample.png
+      - run:
+          command: truss convert in.png -o wide.png --crop 0,0,16,8
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert wide.png -o scaled.png --width 12 --height 6 --fit fill
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert wide.png -o cover-left.png --width 6 --height 6 --fit cover --position left
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert scaled.png -o crop-left.png --crop 0,0,6,6
+      - assert:
+          exit_code: 0
+          file:
+            path: cover-left.png
+            equals_file: crop-left.png
+      - run:
+          command: truss convert wide.png -o cover-center.png --width 6 --height 6 --fit cover --position center
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert scaled.png -o crop-center.png --crop 3,0,6,6
+      - assert:
+          exit_code: 0
+          file:
+            path: cover-center.png
+            equals_file: crop-center.png
+      - run:
+          command: truss convert wide.png -o cover-right.png --width 6 --height 6 --fit cover --position right
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert scaled.png -o crop-right.png --crop 6,0,6,6
+      - assert:
+          exit_code: 0
+          file:
+            path: cover-right.png
+            equals_file: crop-right.png
+
   - name: a smaller image is enlarged by default
     steps:
       - fixture:
