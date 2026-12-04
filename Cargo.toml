@@ -52,7 +52,7 @@ uuid = { version = "1", features = ["v4"], optional = true }
 wasm-bindgen = { version = "0.2.130", optional = true }
 webp = { version = "0.3", optional = true }
 quick-xml = { version = "0.42", optional = true }
-resvg = { version = "0.49", optional = true }
+resvg = { version = "0.50", optional = true }
 # The default features include `rustls`, the legacy hyper 0.14 / rustls 0.21 client
 # (rustls-webpki 0.101, h2 0.3), which has advisories with no fix on that line. The
 # client truss uses is `default-https-client`; the rest of the defaults are kept.
@@ -94,7 +94,7 @@ bytes = "1"
 criterion = { version = "0.8", features = ["html_reports"] }
 http = "1"
 rustls = { version = "0.23", features = ["ring"] }
-rstest = "0.28.0"
+rstest = "0.29.0"
 serial_test = "4"
 tempfile = "3"
 proptest = "1.12.0"
