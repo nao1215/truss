@@ -56,6 +56,16 @@ yay -S truss-bin   # or: paru -S truss-bin
 
 [`truss-bin`](https://aur.archlinux.org/packages/truss-bin) is community-maintained and installs the release binary.
 
+#### Scoop (Windows)
+
+```sh
+scoop bucket add nao1215 https://github.com/nao1215/scoop-bucket
+```
+
+```sh
+scoop install truss
+```
+
 #### Cargo
 
 ```sh
