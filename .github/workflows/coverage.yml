@@ -70,11 +70,10 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.1
 
-      # The same atago as integration-cli.yml.
+      # The same atago (latest) as integration-cli.yml.
       - name: Install atago
         uses: nao1215/setup-atago@e573acee4be10bbfc6089f3319cb406918d566fa # v0.1.6
         with:
-          version: v0.31.0
           verify-attestation: "true"
 
       - name: Measure unit + integration + atago coverage
