@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Cargo.lock moves off crate versions that were yanked from crates.io: serde, serde_core and serde_derive 1.0.229 to 1.0.230, and ecdsa 0.17.0 to 0.17.1. The scheduled cargo-deny check failed on them.
+
 ## v0.28.1
 
 ### Security
