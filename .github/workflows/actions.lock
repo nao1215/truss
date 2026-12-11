@@ -21,7 +21,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de'
         - 'k1low/octocov-action@a167dc0dee441b7ffc45e1b862ab55ec0d87f278'
-        - 'nao1215/setup-atago@e573acee4be10bbfc6089f3319cb406918d566fa'
+        - 'nao1215/setup-atago@952c21b9196bfa87f3b457b0cd8d0c7de3cc459d'
         - 'swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         - 'taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2'
     '.github/workflows/fuzz.yml':
@@ -35,7 +35,7 @@ workflows:
     '.github/workflows/integration-cli.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de'
-        - 'nao1215/setup-atago@e573acee4be10bbfc6089f3319cb406918d566fa'
+        - 'nao1215/setup-atago@952c21b9196bfa87f3b457b0cd8d0c7de3cc459d'
         - 'swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0'
     '.github/workflows/integration.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -246,9 +246,9 @@ dependencies:
         uses:
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
             - 'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0'
-    'nao1215/setup-atago@e573acee4be10bbfc6089f3319cb406918d566fa':
-        ref: 'v0.1.6'
-        commit: 'sha1-e573acee4be10bbfc6089f3319cb406918d566fa'
+    'nao1215/setup-atago@952c21b9196bfa87f3b457b0cd8d0c7de3cc459d':
+        ref: 'v0.1.7'
+        commit: 'sha1-952c21b9196bfa87f3b457b0cd8d0c7de3cc459d'
         owner_id: 22737008
         repo_id: 1286059375
     'nao1215/setup-himorime@14aeeb3fe55ad42cf29ee0802d578820faac3897':
