@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Cargo.lock moves off crate versions that were yanked from crates.io: serde, serde_core and serde_derive 1.0.229 to 1.0.230, and ecdsa 0.17.0 to 0.17.1. The scheduled cargo-deny check failed on them.
+
+## v0.28.1
+
 ### Security
 
 - url is raised to 2.5.9, which fixes RUSTSEC-2026-0592: `Url::origin()` called itself once per nested `blob:` URL, so a deep enough nesting overflowed the stack. truss does not call `Url::origin()`, but the release binaries, the container image and the npm packages are built with the fixed version, and people who depend on truss-image as a library pick it up with `cargo update`.

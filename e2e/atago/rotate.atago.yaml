@@ -21,7 +21,7 @@ scenarios:
   - name: a 45 degree turn grows the canvas to the rotated bounding box
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o tilted.png --rotate 45
@@ -41,7 +41,7 @@ scenarios:
   - name: a negative angle turns counter-clockwise and equals its positive twin
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o minus90.png --rotate -90
@@ -58,7 +58,7 @@ scenarios:
   - name: an angle past a full turn wraps
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o wrapped.png --rotate 370
@@ -75,7 +75,7 @@ scenarios:
   - name: a full turn is the identity
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o full.png --rotate 360
@@ -90,7 +90,7 @@ scenarios:
   - name: quarter turns stay pixel-exact
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # Two 90 degree turns only permute pixels, so they must equal one 180 degree turn
       # exactly. If a quarter turn ever fell through to the resampling path, this drifts.
@@ -113,7 +113,7 @@ scenarios:
   - name: the exposed corners default to transparent for a format with alpha
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o tilted.png --rotate 30
@@ -135,7 +135,7 @@ scenarios:
   - name: the exposed corners default to white for a format without alpha
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # JPEG carries no alpha channel, so a transparent fill would encode as black. The
       # same rule fit=contain padding already uses applies here.
@@ -151,7 +151,7 @@ scenarios:
   - name: an explicit background fills the exposed corners
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o red.png --rotate 30 --background ff0000
@@ -232,7 +232,7 @@ scenarios:
       # returns the rotated bounding box of the box: 100x200 here, and 283x283 at 45
       # degrees. Both codecs are asked the same question from the same 100x100 picture.
       - fixture:
-          file: square.svg
+          path: square.svg
           content: |
             <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#ff0000"/></svg>
       - run:
@@ -278,3 +278,80 @@ scenarios:
             contains:
               - "--rotate"
               - "Negative turns counter-clockwise"
+
+  - name: rotate, crop, resize and encode in one call measure the crop on the turned image
+    steps:
+      # A 16x8 source turned 90 degrees is 8x16. The crop 0,4,8,12 fits only the turned
+      # image: against the 16x8 source it runs four rows past the bottom edge. One call
+      # that carries every stage must therefore turn first, then cut, then stretch to
+      # 6x9, then encode as WebP at the given quality.
+      - fixture:
+          path: in.png
+          from: testdata/sample.png
+      - run:
+          command: truss convert in.png -o wide.png --crop 0,0,16,8
+      - assert:
+          exit_code: 0
+          image:
+            path: wide.png
+            width: 16
+            height: 8
+      - run:
+          command: truss convert wide.png -o unturned.png --crop 0,4,8,12
+      - assert:
+          exit_code: 1
+          stderr:
+            contains: "exceeds image bounds 16x8"
+      - run:
+          command: truss convert wide.png -o one.webp --rotate 90 --crop 0,4,8,12 --width 6 --height 9 --fit fill --format webp --quality 80
+      - assert:
+          exit_code: 0
+          image:
+            path: one.webp
+            format: webp
+            width: 6
+            height: 9
+      # The same stages run one per call, through lossless PNG, give the same file.
+      - run:
+          command: truss convert wide.png -o turned.png --rotate 90
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert turned.png -o cut.png --crop 0,4,8,12
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert cut.png -o staged.webp --width 6 --height 9 --fit fill --format webp --quality 80
+      - assert:
+          exit_code: 0
+          file:
+            path: one.webp
+            equals_file: staged.webp
+
+  - name: the order the flags are written in does not change the result
+    steps:
+      - fixture:
+          path: in.png
+          from: testdata/sample.png
+      - run:
+          command: truss convert in.png -o wide.png --crop 0,0,16,8
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert wide.png -o forward.webp --rotate 90 --crop 0,4,8,12 --width 6 --height 9 --fit fill --format webp --quality 80
+      - assert:
+          exit_code: 0
+      - run:
+          command: truss convert wide.png -o reversed.webp --quality 80 --format webp --fit fill --height 9 --width 6 --crop 0,4,8,12 --rotate 90
+      - assert:
+          exit_code: 0
+          file:
+            path: reversed.webp
+            equals_file: forward.webp
+      - run:
+          command: truss convert --crop 0,4,8,12 --format webp -o shuffled.webp --width 6 --rotate 90 --quality 80 --height 9 --fit fill wide.png
+      - assert:
+          exit_code: 0
+          file:
+            path: shuffled.webp
+            equals_file: forward.webp

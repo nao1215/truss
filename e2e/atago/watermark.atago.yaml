@@ -17,7 +17,7 @@ scenarios:
   - name: a watermark composites onto the output and changes it
     steps:
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss convert mark.png -o base.png --width 64 --height 64 --fit fill
@@ -61,7 +61,7 @@ scenarios:
   - name: every documented watermark position is accepted
     steps:
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss convert mark.png -o base.png --width 64 --height 64 --fit fill
@@ -92,7 +92,7 @@ scenarios:
   - name: an unknown watermark position is rejected at the flag
     steps:
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss convert mark.png -o out.png --watermark mark.png --watermark-position nowhere
@@ -104,7 +104,7 @@ scenarios:
   - name: watermark opacity is bounded to 1-100
     steps:
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss convert mark.png -o out.png --watermark mark.png --watermark-opacity 0
@@ -122,7 +122,7 @@ scenarios:
   - name: the modifier flags require --watermark and say which ones they are
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --watermark-opacity 50
@@ -148,7 +148,7 @@ scenarios:
   - name: a watermark bigger than the output reports both sizes
     steps:
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss convert mark.png -o small.png --width 8 --height 8 --fit fill
@@ -169,7 +169,7 @@ scenarios:
       # image is too large for the output dimensions", which sent readers off to shrink
       # an image that was already small enough.
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss convert mark.png -o base.png --width 64 --height 64 --fit fill
@@ -189,7 +189,7 @@ scenarios:
       # Two paths go in on one command line, so an error that says only "watermark file"
       # leaves the caller guessing which of them was the missing one.
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --watermark absent.png
@@ -201,10 +201,10 @@ scenarios:
   - name: a vector watermark is refused because there is nothing to composite
     steps:
       - fixture:
-          file: mark.svg
+          path: mark.svg
           from: ${fixtures}/svg-minimal.svg
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o base.png --width 64 --height 64 --fit fill
@@ -220,10 +220,10 @@ scenarios:
   - name: a watermark is refused for an SVG output, which has no pixels to composite onto
     steps:
       - fixture:
-          file: in.svg
+          path: in.svg
           from: ${fixtures}/svg-minimal.svg
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss convert in.svg -o out.svg --watermark mark.png
@@ -239,7 +239,7 @@ scenarios:
   - name: a margin larger than the output is refused by the pipeline, not by a cap
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o base.png --width 64 --height 64 --fit fill
@@ -257,7 +257,7 @@ scenarios:
   - name: an opacity outside 1 to 100 is refused with the message every adapter shares
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --watermark in.png --watermark-opacity 101
@@ -272,7 +272,7 @@ scenarios:
   - name: a watermark that is not there is not-found, like an input that is not there
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --watermark absent.png

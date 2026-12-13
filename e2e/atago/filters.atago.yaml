@@ -17,7 +17,7 @@ scenarios:
   - name: crop takes the requested region and nothing else
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o cropped.png --crop 4,4,8,8
@@ -35,7 +35,7 @@ scenarios:
       # The order matters: cropping 8x8 out of the middle and then resizing to 4x4 is a
       # different image from resizing first, and the documented order is crop then resize.
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o both.png --crop 4,4,8,8 --width 4 --height 4 --fit fill
@@ -60,7 +60,7 @@ scenarios:
   - name: cropping the whole image leaves it unchanged
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o full.png --crop 0,0,16,16
@@ -75,7 +75,7 @@ scenarios:
   - name: a crop region outside the image names the bounds it exceeded
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --crop 9999,9999,10,10
@@ -90,7 +90,7 @@ scenarios:
     steps:
       # 0,0,16,16 is the largest region that fits, so 0,0,17,16 is the first that does not.
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --crop 0,0,17,16
@@ -102,7 +102,7 @@ scenarios:
   - name: a zero-sized crop is rejected at the flag
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --crop 0,0,0,0
@@ -114,7 +114,7 @@ scenarios:
   - name: a crop that is not four numbers is rejected at the flag
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --crop 1,2,3
@@ -126,7 +126,7 @@ scenarios:
   - name: blur keeps the dimensions and produces its baseline
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # Without the flag the pass reproduces the source; with it, the blur baseline. The
       # two are different images, so a --blur that parsed but did nothing fails here.
@@ -151,7 +151,7 @@ scenarios:
   - name: sharpen keeps the dimensions and produces its baseline
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o sharpened.png --sharpen 3
@@ -170,7 +170,7 @@ scenarios:
       # every neighbourhood already has the value it is being pulled toward. This is the
       # one property of these stages that holds exactly, with no baseline to drift.
       - fixture:
-          file: dot.png
+          path: dot.png
           from: ${fixtures}/1px.png
       - run:
           command: truss convert dot.png -o flat.png --width 32 --height 32 --fit fill
@@ -202,7 +202,7 @@ scenarios:
   - name: a blur sigma outside the supported range is rejected at the flag
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --blur 0.05
@@ -220,7 +220,7 @@ scenarios:
   - name: a sharpen sigma outside the supported range is rejected at the flag
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o out.png --sharpen 0.05
@@ -234,7 +234,7 @@ scenarios:
       # An SVG passes through as text, so there are no pixels to filter. Saying which
       # stage was refused is the difference between a fixable message and a puzzle.
       - fixture:
-          file: in.svg
+          path: in.svg
           from: ${fixtures}/svg-minimal.svg
       - run:
           command: truss convert in.svg -o out.svg --blur 2
@@ -261,7 +261,7 @@ scenarios:
       # raster pipeline. Rotation and grayscale already did; blur, sharpen, crop, and the
       # watermark were refused before the rasterization they run after.
       - fixture:
-          file: in.svg
+          path: in.svg
           from: ${fixtures}/svg-minimal.svg
       - run:
           command: truss convert in.svg -o plain.png --format png --width 40 --height 40
@@ -299,7 +299,7 @@ scenarios:
       # They used to be discarded in silence, which meant a resize job reported success on
       # every file and produced none of the sizes it was asked for.
       - fixture:
-          file: in.svg
+          path: in.svg
           from: ${fixtures}/svg-minimal.svg
       - run:
           command: truss convert in.svg -o out.svg --width 64
@@ -330,7 +330,7 @@ scenarios:
   - name: rasterizing an SVG first makes the raster-only stages available
     steps:
       - fixture:
-          file: in.svg
+          path: in.svg
           from: ${fixtures}/svg-minimal.svg
       - run:
           command: truss convert in.svg -o raster.png --format png --width 32 --height 32 --fit fill
@@ -357,10 +357,10 @@ scenarios:
       # watermark unsupported for SVG inputs after they had started working, so a caller was
       # told not to try.
       - fixture:
-          file: in.svg
+          path: in.svg
           from: ${fixtures}/svg-minimal.svg
       - fixture:
-          file: mark.png
+          path: mark.png
           from: testdata/sample.png
       - run:
           command: truss help convert

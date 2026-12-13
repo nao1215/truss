@@ -113,7 +113,7 @@ scenarios:
   - name: "exit 3: corrupt image data"
     steps:
       - fixture:
-          file: corrupt.dat
+          path: corrupt.dat
           content: "this is not an image"
       - run:
           command: truss inspect corrupt.dat
