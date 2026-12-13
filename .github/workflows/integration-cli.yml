@@ -45,7 +45,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
 
@@ -55,9 +55,8 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install atago
-        uses: nao1215/setup-atago@e573acee4be10bbfc6089f3319cb406918d566fa # v0.1.6
+        uses: nao1215/setup-atago@952c21b9196bfa87f3b457b0cd8d0c7de3cc459d # v0.1.7
         with:
-          version: v0.26.3
           verify-attestation: "true"
 
       # e2e/run.sh builds truss (cargo build --release --locked) and runs the

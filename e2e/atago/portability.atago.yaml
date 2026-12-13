@@ -23,7 +23,7 @@ scenarios:
       # Linux is case-sensitive and macOS and Windows are not, so a camera that writes
       # IMG_0001.JPG has to mean the same thing everywhere.
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert in.png -o upper.JPG
@@ -43,7 +43,7 @@ scenarios:
   - name: a path with spaces round-trips
     steps:
       - fixture:
-          file: my input.png
+          path: my input.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert "my input.png" -o "my output.jpg"
@@ -59,7 +59,7 @@ scenarios:
       # Windows. truss never has to spell one itself, so the only requirement is that it
       # passes them through unchanged.
       - fixture:
-          file: 画像.png
+          path: 画像.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert 画像.png -o 変換後.webp
@@ -72,7 +72,7 @@ scenarios:
   - name: an output directory that exists is written into
     steps:
       - fixture:
-          file: nested/deeper/in.png
+          path: nested/deeper/in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert nested/deeper/in.png -o nested/deeper/out.jpg
@@ -87,7 +87,7 @@ scenarios:
       # The OS text differs ("No such file or directory" against "The system cannot find
       # the path specified"), so the exit code is the portable part of the contract.
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert in.png -o absent/out.jpg
@@ -112,10 +112,10 @@ scenarios:
   - name: writing onto a directory is an I/O error
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - fixture:
-          file: adir/keep.txt
+          path: adir/keep.txt
           content: "placeholder\n"
       - run:
           command: truss convert in.png -o adir
@@ -130,7 +130,7 @@ scenarios:
       # before the process exits. truss used to leave that final flush to the runtime,
       # which discards its error, so a truncated or failed write exited 0.
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/1px.png
       - run:
           command: truss convert in.png -o file.webp --format webp --quality 50
@@ -150,7 +150,7 @@ scenarios:
       # Windows opens standard streams in the same binary mode Rust uses on Unix. A
       # regression here would show up as a PNG that gained 0x0D bytes in transit.
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert - -o - --format png
@@ -193,7 +193,7 @@ scenarios:
   - name: inspect emits LF-terminated JSON on every platform
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss inspect in.png
@@ -212,7 +212,7 @@ scenarios:
       # Nondeterministic output passes every other assertion in this suite while making
       # a content-addressed cache useless, so it is checked directly.
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert in.png -o - --format webp --quality 70
@@ -225,7 +225,7 @@ scenarios:
   - name: an extensionless output falls back to the input format
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: ${fixtures}/sample.png
       - run:
           command: truss convert in.png -o noextension
@@ -240,7 +240,7 @@ scenarios:
       # `truss image -o out.jpg` has to reach convert even when `image` has no extension
       # to give it away, and the only way to know is that the file is there.
       - fixture:
-          file: photo
+          path: photo
           from: ${fixtures}/sample.png
       - run:
           command: truss photo -o out.jpg

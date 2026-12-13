@@ -20,7 +20,7 @@ scenarios:
   - name: grayscale output matches the committed snapshot exactly
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o gray.png --grayscale
@@ -39,7 +39,7 @@ scenarios:
   - name: grayscale actually changes a colored image
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # Without the flag the pass reproduces the colored source; with it the pass
       # reproduces the gray baseline. The two baselines are different images, so a
@@ -62,7 +62,7 @@ scenarios:
   - name: grayscale is idempotent
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       - run:
           command: truss convert in.png -o once.png --grayscale
@@ -79,7 +79,7 @@ scenarios:
   - name: grayscale commutes with rotation
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # Rotation only permutes pixels and desaturation only rewrites them in
       # place, so the two orderings must agree to the byte.
@@ -102,7 +102,7 @@ scenarios:
   - name: grayscale survives a lossless optimize that would otherwise pass through
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # A same-format lossless request with no other operation short-circuits the
       # pipeline. grayscale has to defeat that shortcut or it is silently dropped.
@@ -118,7 +118,7 @@ scenarios:
   - name: grayscale preserves transparency
     steps:
       - fixture:
-          file: in.png
+          path: in.png
           from: testdata/sample.png
       # Build the alpha here rather than reaching for a fixture: fit=contain
       # letterboxes with the default transparent background, so padded.png is an
