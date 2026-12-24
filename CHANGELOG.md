@@ -2,13 +2,17 @@
 
 ## [Unreleased]
 
+## v0.28.2
+
 ### Changed
 
 - Cargo.lock moves off crate versions that were yanked from crates.io: serde, serde_core and serde_derive 1.0.229 to 1.0.230, and ecdsa 0.17.0 to 0.17.1. The scheduled cargo-deny check failed on them.
+- resvg, which renders SVG input, is raised from 0.49 to 0.50.
 
 ### Security
 
 - The SVG sanitizer no longer leaves an external `url()` in CSS when it drops an at-rule that follows a hexadecimal escape. It put one space where the at-rule was, and CSS reads that space as the end of the escape, so `u\72@x;l(http://example.com/a)` came out as `url(http://example.com/a)` to a browser.
+- serde_json is raised from 1.0.154 to 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. One of them, RUSTSEC-2026-0650, could overflow the stack while parsing untrusted JSON.
 
 ### Fixed
 
