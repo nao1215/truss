@@ -1200,6 +1200,18 @@ fn end_of_at_rule(s: &str) -> usize {
     s.len()
 }
 
+/// Appends white space that keeps the text before it apart from the text after it.
+///
+/// A hexadecimal escape takes one white space after it as its own terminator, so `u\72 l(` is
+/// read as `url(`. After such an escape a second space is needed.
+fn push_css_separator(out: &mut String) {
+    let before_digits = out.trim_end_matches(|ch: char| ch.is_ascii_hexdigit());
+    if before_digits.len() < out.len() && before_digits.ends_with('\\') {
+        out.push(' ');
+    }
+    out.push(' ');
+}
+
 /// Removes external resource references and disallowed at-rules from CSS text.
 ///
 /// The text is read token by token, the way CSS Syntax Level 3 tokenizes it, so the
@@ -1252,7 +1264,7 @@ fn sanitize_css(css: &str) -> String {
                 let after_keyword = 1 + length;
                 if !name.is_empty() && !ALLOWED_AT_RULES.contains(&name.as_str()) {
                     index += after_keyword + end_of_at_rule(&rest[after_keyword..]);
-                    out.push(' ');
+                    push_css_separator(&mut out);
                 } else {
                     out.push_str(&rest[..after_keyword]);
                     index += after_keyword;
@@ -1287,7 +1299,7 @@ fn sanitize_css(css: &str) -> String {
                 // A name can only hold a parenthesis through an escape, so this one is no
                 // function, but it decodes to the spelling and nothing is lost without it.
                 if name.contains("url(") {
-                    out.push(' ');
+                    push_css_separator(&mut out);
                     continue;
                 }
                 if !css[index..].starts_with('(') {
@@ -1314,7 +1326,7 @@ fn sanitize_css(css: &str) -> String {
                     index += 1 + consumed;
                 } else if name.ends_with("url") {
                     out.push_str(written);
-                    out.push(' ');
+                    push_css_separator(&mut out);
                 } else {
                     out.push_str(written);
                     out.push('(');
@@ -1814,6 +1826,31 @@ mod tests {
             result.contains("#myShape"),
             "internal fragment href should be preserved"
         );
+    }
+
+    /// A hexadecimal escape swallows one white space after it, so the separator that stands
+    /// in for a dropped at-rule must survive that, or the text on either side joins into one
+    /// name for a renderer.
+    #[test]
+    fn a_dropped_at_rule_after_a_hex_escape_does_not_join_its_neighbors() {
+        for css in [
+            r"rect{fill:u\72@x;l(http://example.com/a)}",
+            r"rect{fill:u\000072@x;l(http://example.com/a)}",
+            r"rect{fill:u\72@import 'b';l(http://example.com/a)}",
+            r"\Af@x;url(#g)",
+            r"xur\6c(#g)",
+        ] {
+            let once = super::sanitize_css(css);
+            assert!(
+                !super::decode_css_escapes(&once).contains("url(http"),
+                "{css} became {once}"
+            );
+            assert_eq!(
+                super::sanitize_css(&once),
+                once,
+                "{css} is not settled in one pass"
+            );
+        }
     }
 
     #[test]

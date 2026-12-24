@@ -6,6 +6,14 @@
 
 - Cargo.lock moves off crate versions that were yanked from crates.io: serde, serde_core and serde_derive 1.0.229 to 1.0.230, and ecdsa 0.17.0 to 0.17.1. The scheduled cargo-deny check failed on them.
 
+### Security
+
+- The SVG sanitizer no longer leaves an external `url()` in CSS when it drops an at-rule that follows a hexadecimal escape. It put one space where the at-rule was, and CSS reads that space as the end of the escape, so `u\72@x;l(http://example.com/a)` came out as `url(http://example.com/a)` to a browser.
+
+### Fixed
+
+- A watermark image goes through the same PNG palette and WebP chunk checks as the source image before it is decoded. A malformed one reached the decoder, where a bad PNG palette caused a panic that truss caught and reported as a decode error.
+
 ## v0.28.1
 
 ### Security

@@ -47,11 +47,7 @@ pub(crate) fn transform_raster(
     let normalized = request.normalize()?;
     // Validate containers before passthrough optimization and metadata reads;
     // both paths can open a decoder before decode_input is called.
-    match normalized.input.media_type {
-        MediaType::Png => validate_png_palette(&normalized.input.bytes)?,
-        MediaType::Webp => validate_webp_chunks(&normalized.input.bytes)?,
-        _ => {}
-    }
+    validate_container(&normalized.input)?;
     if let Some(result) = try_passthrough_lossless_optimization(&normalized)? {
         return Ok(result);
     }
@@ -273,6 +269,16 @@ fn decode_input(input: &Artifact) -> Result<DynamicImage, TransformError> {
             Ok(image)
         },
     )
+}
+
+/// Rejects a container whose declared lengths a decoder trusts more than it should. Every
+/// image is checked before it is decoded, the overlay of a watermark included.
+fn validate_container(input: &Artifact) -> Result<(), TransformError> {
+    match input.media_type {
+        MediaType::Png => validate_png_palette(&input.bytes),
+        MediaType::Webp => validate_webp_chunks(&input.bytes),
+        _ => Ok(()),
+    }
 }
 
 /// The WebP decoder may reserve memory from a chunk's declared size before
@@ -966,6 +972,7 @@ fn apply_watermark(
         }
     }
     check_input_pixel_limit(&watermark.image)?;
+    validate_container(&watermark.image)?;
     let wm_image = decode_input(&watermark.image)?;
 
     // Cross-check decoded dimensions against header-declared size to detect
@@ -6702,6 +6709,45 @@ mod tests {
             "expected watermark to darken the pixel, got r={}",
             pixel[0]
         );
+    }
+
+    /// The overlay is decoded by the same codecs as the source, so its container is checked
+    /// the same way before one opens it.
+    #[test]
+    fn a_malformed_watermark_container_is_refused() {
+        let palette = include_bytes!("testdata/png_palette_crash.png");
+        // A RIFF header and a VP8L chunk that declares far more bytes than follow.
+        let webp = b"RIFF\x10\0\0\0WEBPVP8L\xf0\xff\xff\x7f\x2f\0\0\0";
+        for (bytes, media_type) in [
+            (palette.as_slice(), MediaType::Png),
+            (webp.as_slice(), MediaType::Webp),
+        ] {
+            let overlay = Artifact::new(bytes.to_vec(), media_type, ArtifactMetadata::default());
+            assert!(
+                matches!(
+                    super::validate_container(&overlay),
+                    Err(TransformError::DecodeFailed(_))
+                ),
+                "{media_type:?}"
+            );
+            let mut request = TransformRequest::new(
+                png_artifact(10, 10, Rgba([255, 255, 255, 255])),
+                TransformOptions::default(),
+            );
+            request.watermark = Some(WatermarkInput {
+                image: overlay,
+                position: Position::TopLeft,
+                opacity: 100,
+                margin: 0,
+            });
+            assert!(
+                matches!(
+                    transform_raster(request),
+                    Err(TransformError::DecodeFailed(_))
+                ),
+                "{media_type:?}"
+            );
+        }
     }
 
     #[test]
