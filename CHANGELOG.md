@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Resizing, blurring and sharpening an image with transparency no longer mix in the color stored in fully transparent pixels. Two images that look the same could come out different, with a fringe of the hidden color along the edges. Output for opaque images does not change. (#701)
+
 ## v0.28.2
 
 ### Changed

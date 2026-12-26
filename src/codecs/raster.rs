@@ -18,8 +18,8 @@ use image::codecs::webp::WebPEncoder;
 use image::imageops::{self, FilterType};
 use image::metadata::Orientation;
 use image::{
-    ColorType, DynamicImage, GenericImageView, ImageDecoder, ImageEncoder, ImageFormat, Pixel,
-    Rgba, RgbaImage,
+    ColorType, DynamicImage, GenericImageView, ImageBuffer, ImageDecoder, ImageEncoder,
+    ImageFormat, Pixel, Rgba, RgbaImage,
 };
 use std::io::Cursor;
 use std::time::{Duration, Instant};
@@ -207,12 +207,12 @@ pub(crate) fn apply_pixel_stages(
     budget.check("resize")?;
 
     if let Some(sigma) = options.blur {
-        image = image.blur(sigma);
+        image = blur_image(image, sigma);
         budget.check("blur")?;
     }
 
     if let Some(sigma) = options.sharpen {
-        image = image.unsharpen(sigma, 1);
+        image = sharpen_image(image, sigma);
         budget.check("sharpen")?;
     }
 
@@ -896,7 +896,7 @@ fn apply_resize(
             if (target_width, target_height) == source {
                 return image;
             }
-            image.resize_exact(target_width, target_height, FilterType::Lanczos3)
+            resize_image(image, target_width, target_height)
         }
         (Some(target_width), Some(target_height)) => {
             let fit = fit.unwrap_or(Fit::Contain);
@@ -910,13 +910,13 @@ fn apply_resize(
                     if (content_width, content_height) == source {
                         return image;
                     }
-                    image.resize_exact(content_width, content_height, FilterType::Lanczos3)
+                    resize_image(image, content_width, content_height)
                 }
                 Fit::Contain => {
                     let resized = if (content_width, content_height) == source {
                         image
                     } else {
-                        image.resize_exact(content_width, content_height, FilterType::Lanczos3)
+                        resize_image(image, content_width, content_height)
                     };
                     pad_to_box(
                         resized,
@@ -940,6 +940,107 @@ fn apply_resize(
             }
         }
     }
+}
+
+/// Scales to exactly `width` by `height`.
+fn resize_image(image: DynamicImage, width: u32, height: u32) -> DynamicImage {
+    if image.dimensions() == (width, height) {
+        return image;
+    }
+    if !image_has_transparency(&image) {
+        return image.resize_exact(width, height, FilterType::Lanczos3);
+    }
+    filter_premultiplied(image, |view| {
+        imageops::resize(view, width, height, FilterType::Lanczos3)
+    })
+}
+
+/// Applies a Gaussian blur.
+fn blur_image(image: DynamicImage, sigma: f32) -> DynamicImage {
+    if !image_has_transparency(&image) {
+        return image.blur(sigma);
+    }
+    filter_premultiplied(image, |view| imageops::blur(view, sigma))
+}
+
+/// Applies an unsharp mask to every channel that differs from the blurred image by more than
+/// one 8-bit level.
+fn sharpen_image(image: DynamicImage, sigma: f32) -> DynamicImage {
+    if !image_has_transparency(&image) {
+        return image.unsharpen(sigma, 1);
+    }
+    filter_premultiplied(image, |view| {
+        imageops::unsharpen(view, sigma, i32::from(PREMULTIPLIED_LEVEL))
+    })
+}
+
+/// Runs a filter that mixes neighboring pixels over premultiplied alpha.
+///
+/// A fully transparent pixel still stores a color. Mixed as straight RGBA, that color shows
+/// up in the visible pixels next to it. Premultiplied, it weighs nothing.
+///
+/// The samples are 16 bits wide while premultiplied, because a color multiplied by a low
+/// alpha does not fit in 8 bits without losing levels.
+fn filter_premultiplied(
+    image: DynamicImage,
+    filter: impl FnOnce(&Premultiplied) -> ImageBuffer<Rgba<u16>, Vec<u16>>,
+) -> DynamicImage {
+    let view = Premultiplied(image.into_rgba8());
+    let filtered = filter(&view);
+    let mut output = view
+        .0
+        .buffer_with_dimensions(filtered.width(), filtered.height());
+    drop(view);
+    for (out, pixel) in output.pixels_mut().zip(filtered.pixels()) {
+        *out = from_premultiplied16(*pixel);
+    }
+    DynamicImage::ImageRgba8(output)
+}
+
+/// Presents an image to a filter as premultiplied, without a second copy of it in memory.
+struct Premultiplied(RgbaImage);
+
+impl GenericImageView for Premultiplied {
+    type Pixel = Rgba<u16>;
+
+    fn dimensions(&self) -> (u32, u32) {
+        self.0.dimensions()
+    }
+
+    fn get_pixel(&self, x: u32, y: u32) -> Rgba<u16> {
+        to_premultiplied16(*self.0.get_pixel(x, y))
+    }
+}
+
+/// One 8-bit level of alpha in the 16-bit premultiplied samples.
+///
+/// Full alpha is 255 * 128, about half of what a sample holds. Lanczos and the unsharp mask
+/// overshoot next to an edge, by less than a factor of two. Without the headroom the alpha
+/// would be cut off at its maximum while the color kept growing, which brightens the edge.
+const PREMULTIPLIED_LEVEL: u16 = 128;
+
+/// Converts a pixel to premultiplied alpha at 16 bits a channel.
+fn to_premultiplied16(pixel: Rgba<u8>) -> Rgba<u16> {
+    let alpha = u32::from(pixel[3]) * u32::from(PREMULTIPLIED_LEVEL);
+    let scale = |color: u8| ((u32::from(color) * alpha + 127) / 255) as u16;
+    Rgba([
+        scale(pixel[0]),
+        scale(pixel[1]),
+        scale(pixel[2]),
+        u16::from(pixel[3]) * PREMULTIPLIED_LEVEL,
+    ])
+}
+
+/// Converts back to straight alpha at 8 bits a channel.
+fn from_premultiplied16(pixel: Rgba<u16>) -> Rgba<u8> {
+    let alpha = u32::from(pixel[3]);
+    let level = u32::from(PREMULTIPLIED_LEVEL);
+    let narrowed = ((alpha + level / 2) / level).min(255) as u8;
+    if narrowed == 0 {
+        return Rgba([0, 0, 0, 0]);
+    }
+    let color = |value: u16| ((u32::from(value) * 255 + alpha / 2) / alpha).min(255) as u8;
+    Rgba([color(pixel[0]), color(pixel[1]), color(pixel[2]), narrowed])
 }
 
 /// Composites the watermark onto the image at the given position, opacity, and margin.
@@ -1134,9 +1235,7 @@ fn cover_to_box(
     background: Option<Rgba8>,
     output_format: MediaType,
 ) -> DynamicImage {
-    let resized = image
-        .resize_exact(resized_width, resized_height, FilterType::Lanczos3)
-        .to_rgba8();
+    let resized = resize_image(image, resized_width, resized_height).into_rgba8();
 
     let crop_width = target_width.min(resized_width);
     let crop_height = target_height.min(resized_height);
@@ -3242,9 +3341,10 @@ mod target_quality_search_tests {
 #[cfg(test)]
 mod tests {
     use super::{
-        apply_exif_orientation, check_output_pixel_limit, check_rotated_pixel_limit,
-        optimize_jpeg_bytes_losslessly, png_bytes_satisfying_metadata_policy,
-        resolved_output_dimensions, rotated_bounding_box, transform_raster,
+        apply_exif_orientation, blur_image, check_output_pixel_limit, check_rotated_pixel_limit,
+        from_premultiplied16, optimize_jpeg_bytes_losslessly, png_bytes_satisfying_metadata_policy,
+        resize_image, resolved_output_dimensions, rotated_bounding_box, sharpen_image,
+        to_premultiplied16, transform_raster,
     };
     use crate::core::{
         Artifact, ArtifactMetadata, CropRegion, Fit, MediaType, MetadataKind, MetadataPolicy,
@@ -5391,6 +5491,87 @@ mod tests {
         let output = resize_translucent(width, height, Fit::Cover, without_enlargement);
         let expected = image::imageops::crop_imm(&translucent_image(), 1, 0, 2, 4).to_image();
         assert_eq!(output, expected);
+    }
+
+    /// Runs `options` over a 16x16 PNG whose left half is a visible color, half of it
+    /// translucent, and whose right half is fully transparent and stores `hidden` as its color.
+    fn transform_with_hidden_color(hidden: [u8; 3], options: TransformOptions) -> RgbaImage {
+        let source = RgbaImage::from_fn(16, 16, |x, y| match (x, y) {
+            (8.., _) => Rgba([hidden[0], hidden[1], hidden[2], 0]),
+            (_, 8..) => Rgba([200, 60, 90, 128]),
+            _ => Rgba([200, 60, 90, 255]),
+        });
+        let mut bytes = Vec::new();
+        PngEncoder::new(&mut bytes)
+            .write_image(&source, 16, 16, ColorType::Rgba8.into())
+            .expect("encode png");
+        let input = sniff_artifact(RawArtifact::new(bytes, None)).expect("sniff png");
+        let result = transform_raster(TransformRequest::new(input, options)).expect("transform");
+        image::load_from_memory(&result.artifact.bytes)
+            .expect("decode output")
+            .to_rgba8()
+    }
+
+    #[rstest]
+    #[case::single_axis(TransformOptions { width: Some(5), ..TransformOptions::default() })]
+    #[case::enlarge(TransformOptions { width: Some(40), ..TransformOptions::default() })]
+    #[case::fill(TransformOptions { width: Some(5), height: Some(7), fit: Some(Fit::Fill), ..TransformOptions::default() })]
+    #[case::inside(TransformOptions { width: Some(5), height: Some(7), fit: Some(Fit::Inside), ..TransformOptions::default() })]
+    #[case::contain(TransformOptions { width: Some(5), height: Some(7), fit: Some(Fit::Contain), ..TransformOptions::default() })]
+    #[case::cover(TransformOptions { width: Some(5), height: Some(7), fit: Some(Fit::Cover), ..TransformOptions::default() })]
+    #[case::blur(TransformOptions { blur: Some(2.0), ..TransformOptions::default() })]
+    #[case::sharpen(TransformOptions { sharpen: Some(2.0), ..TransformOptions::default() })]
+    fn the_color_of_a_transparent_pixel_does_not_change_the_output(
+        #[case] options: TransformOptions,
+    ) {
+        let black = transform_with_hidden_color([0, 0, 0], options.clone());
+        let green = transform_with_hidden_color([0, 255, 0], options.clone());
+        assert_eq!(black, green);
+
+        // One visible color went in, so every pixel that can be seen still has it. A pixel
+        // of low alpha holds its color coarsely, so those are left out. The unsharp mask
+        // leaves a channel alone when it differs by a level or less, which at half alpha is
+        // two levels of the color.
+        let tolerance = if options.sharpen.is_some() { 2 } else { 1 };
+        for (x, y, pixel) in green.enumerate_pixels().filter(|(_, _, p)| p[3] >= 32) {
+            for (channel, expected) in [200, 60, 90].into_iter().enumerate() {
+                assert!(
+                    pixel[channel].abs_diff(expected) <= tolerance,
+                    "{pixel:?} at {x},{y}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn an_opaque_image_is_resampled_as_before() {
+        let source = DynamicImage::ImageRgba8(RgbaImage::from_fn(9, 9, |x, y| {
+            Rgba([(x * 28) as u8, (y * 28) as u8, ((x * y) * 3) as u8, 255])
+        }));
+        assert_eq!(
+            resize_image(source.clone(), 4, 5),
+            source.resize_exact(4, 5, image::imageops::FilterType::Lanczos3)
+        );
+        assert_eq!(blur_image(source.clone(), 1.5), source.blur(1.5));
+        assert_eq!(sharpen_image(source.clone(), 1.5), source.unsharpen(1.5, 1));
+    }
+
+    #[test]
+    fn premultiplying_a_visible_pixel_can_be_undone() {
+        for alpha in 1..=u8::MAX {
+            for color in 0..=u8::MAX {
+                let pixel = Rgba([color, 255 - color, 0, alpha]);
+                let restored = from_premultiplied16(to_premultiplied16(pixel));
+                // At an alpha of 1 a color level is half a step, so it can be off by one.
+                let tolerance = u8::from(alpha == 1);
+                for channel in 0..4 {
+                    assert!(
+                        restored[channel].abs_diff(pixel[channel]) <= tolerance,
+                        "{pixel:?} came back as {restored:?}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
