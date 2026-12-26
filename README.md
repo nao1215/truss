@@ -1,7 +1,7 @@
 # truss
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-3-orange.svg?style=flat-square)](#contributors)
+[![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 [![CI](https://github.com/nao1215/truss/actions/workflows/rust.yml/badge.svg)](https://github.com/nao1215/truss/actions/workflows/rust.yml)
 [![CLI Integration](https://github.com/nao1215/truss/actions/workflows/integration-cli.yml/badge.svg)](https://github.com/nao1215/truss/actions/workflows/integration-cli.yml)
@@ -658,6 +658,7 @@ Thanks to these people ([emoji key](https://allcontributors.org/docs/en/emoji-ke
       <td align="center" valign="top" width="14.28%"><a href="https://debimate.jp/"><img src="https://avatars.githubusercontent.com/u/22737008?v=4?s=75" width="75px;" alt="CHIKAMATSU Naohiro"/><br /><sub><b>CHIKAMATSU Naohiro</b></sub></a><br /><a href="https://github.com/nao1215/truss/commits?author=nao1215" title="Code">💻</a> <a href="https://github.com/nao1215/truss/commits?author=nao1215" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://mayankgupta.com"><img src="https://avatars.githubusercontent.com/u/8931305?v=4?s=75" width="75px;" alt="Mayank Gupta"/><br /><sub><b>Mayank Gupta</b></sub></a><br /><a href="#ideas-mayankguptadotcom" title="Ideas, Planning, & Feedback">🤔</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://rafaeldominiquini.ddns.net/"><img src="https://avatars.githubusercontent.com/u/1180808?v=4?s=75" width="75px;" alt="Rafael Baboni Dominiquini"/><br /><sub><b>Rafael Baboni Dominiquini</b></sub></a><br /><a href="#platform-Dominiquini" title="Packaging/porting to new platform">📦</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/maximillions-dev"><img src="https://avatars.githubusercontent.com/u/255760200?v=4?s=75" width="75px;" alt="Maximiliano"/><br /><sub><b>Maximiliano</b></sub></a><br /><a href="https://github.com/nao1215/truss/issues?q=author%3Amaximillions-dev" title="Bug reports">🐛</a></td>
     </tr>
   </tbody>
 </table>
