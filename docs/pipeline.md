@@ -63,6 +63,9 @@ The server adapter injects a 30-second deadline. The pipeline checks elapsed tim
 `fit` decides how the image is arranged relative to the requested box. All four modes scale
 with the same Lanczos3 filter; they differ in what the output size ends up being.
 
+The filter runs in premultiplied alpha, so the color stored in a fully transparent pixel does
+not reach the visible pixels next to it. Blur and sharpen do the same.
+
 | Mode | Scale factor | Output size |
 |---|---|---|
 | `contain` | `min(tw/w, th/h)` | exactly the box, padded with `background` |
